@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Hamburger Menu (HTML + CSS + JS)</title>
+<style>
+  :root{
+    --bg: #0f1724;
+    --card: #0b1220;
+    --accent: #06b6d4;
+    --muted: #9aa6b2;
+    --white: #ffffff;
+  }
+
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background:linear-gradient(180deg,#071027 0%, #0f1724 100%);
+    color:var(--white);
+    min-height:100vh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:3rem;
+  }
+
+  /* Top bar */
+  .topbar{
+    width:100%;
+    max-width:980px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:14px;
+    padding:12px 16px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    box-shadow:0 8px 28px rgba(2,6,23,0.6);
+  }
+
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .logo{
+    width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#3b82f6);
+    display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--bg);
+  }
+  h1{font-size:1rem;margin:0}
+  p.sub{margin:0;font-size:0.8rem;color:var(--muted)}
+
+  /* The hamburger button */
+  .hamburger-btn{
+    margin-left:auto;
+    background:transparent;border:0;padding:10px;border-radius:10px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .hamburger-btn:focus{outline:3px solid rgba(6,182,212,0.16);outline-offset:2px}
+
+  /* 3 lines */
+  .hamburger{
+    width:32px;height:22px;position:relative;
+    display:inline-block;
+  }
+  .hamburger-line{
+    position:absolute;
+    left:0;
+    height:3px;
+    width:100%;
+    background:var(--white);
+    border-radius:3px;
+    transform-origin:center;
+    transition:transform 260ms cubic-bezier(.2,.9,.3,1), opacity 180ms ease, top 260ms cubic-bezier(.2,.9,.3,1);
+  }
+  .hamburger-line--top{top:0}
+  .hamburger-line--mid{top:9px}
+  .hamburger-line--bot{top:18px}
+
+  /* active/closed states */
+  .hamburger-btn[aria-expanded="true"] .hamburger-line--top{
+    transform: translateY(9px) rotate(45deg);
+  }
+  .hamburger-btn[aria-expanded="true"] .hamburger-line--mid{
+    opacity:0;
+    transform: translateX(-8px) scaleX(0.6);
+  }
+  .hamburger-btn[aria-expanded="true"] .hamburger-line--bot{
+    transform: translateY(-9px) rotate(-45deg);
+  }
+
+  /* Drawer / nav */
+  .drawer{
+    position:fixed;
+    top:0;right:0;
+    height:100vh;
+    width:320px;
+    max-width:80%;
+    transform: translateX(110%);
+    transition: transform 320ms cubic-bezier(.2,.9,.3,1);
+    background:linear-gradient(180deg,var(--card), rgba(8,12,20,0.9));
+    box-shadow: -20px 40px 80px rgba(2,6,23,0.6);
+    padding:28px;
+    border-radius:12px 0 0 12px;
+    z-index:60;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+  .drawer.open{
+    transform: translateX(0);
+  }
+
+  .drawer-header{display:flex;align-items:center;gap:12px}
+  .drawer h2{margin:0;font-size:1.1rem}
+  .drawer nav{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+  .nav-link{
+    display:inline-block;padding:10px 12px;border-radius:8px;text-decoration:none;color:var(--white);
+    font-weight:600;font-size:0.95rem;
+  }
+  .nav-link:focus{outline:3px solid rgba(6,182,212,0.14);outline-offset:3px}
+
+  .nav-link:hover{background:rgba(255,255,255,0.03)}
+
+  /* Backdrop */
+  .backdrop{
+    position:fixed;inset:0;
+    background:rgba(2,6,23,0.6);opacity:0;pointer-events:none;
+    transition:opacity 220ms ease;
+    z-index:50;
+  }
+  .backdrop.show{opacity:1;pointer-events:auto}
+
+  /* Example content */
+  .content{
+    max-width:980px;
+    margin-top:18px;
+    color:var(--muted);
+    font-size:0.95rem;
+  }
+
+  /* Desktop: show as horizontal menu and hide drawer */
+  @media(min-width:880px){
+    .hamburger-btn{display:none}
+    .topbar{padding:14px 20px}
+    .right-menu{margin-left:auto;display:flex;gap:6px}
+    .drawer{position:static;transform:none;display:flex;flex-direction:row;background:transparent;box-shadow:none;padding:0;height:auto;width:auto;border-radius:0}
+    .drawer nav{flex-direction:row;gap:10px;margin-top:0}
+    .backdrop{display:none}
+  }
+</style>
+</head>
+<body>
+
+  <header class="topbar" role="banner">
+    <div class="brand">
+      <div class="logo">R</div>
+      <div>
+        <h1>My Site</h1>
+        <p class="sub">Simple hamburger menu demo</p>
+      </div>
+    </div>
+
+    <!-- Hamburger button -->
+    <button class="hamburger-btn"
+            aria-controls="main-drawer"
+            aria-expanded="false"
+            aria-label="Open menu"
+            id="hamburger"
+            >
+      <span class="hamburger" aria-hidden="true">
+        <span class="hamburger-line hamburger-line--top"></span>
+        <span class="hamburger-line hamburger-line--mid"></span>
+        <span class="hamburger-line hamburger-line--bot"></span>
+      </span>
+    </button>
+
+    <!-- Desktop menu (hidden on small screens) -->
+    <div class="right-menu" aria-hidden="true">
+      <a class="nav-link" href="#">Home</a>
+      <a class="nav-link" href="#">Features</a>
+      <a class="nav-link" href="#">Pricing</a>
+      <a class="nav-link" href="#">Contact</a>
+    </div>
+  </header>
+
+  <!-- Drawer & backdrop -->
+  <div id="drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-header">
+      <h2 id="drawer-title">Menu</h2>
+      <div style="flex:1"></div>
+      <button class="hamburger-btn" id="close-btn" aria-label="Close menu" title="Close">
+        <!-- re-use the X made from lines but statically show X -->
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M6 18L18 6" fill="none"></path>
+        </svg>
+      </button>
+    </div>
+
+    <nav aria-label="Main navigation">
+      <a class="nav-link" href="#" tabindex="0">Home</a>
+      <a class="nav-link" href="#" tabindex="0">Features</a>
+      <a class="nav-link" href="#" tabindex="0">Pricing</a>
+      <a class="nav-link" href="#" tabindex="0">Contact</a>
+    </nav>
+  </div>
+
+  <div id="backdrop" class="backdrop" tabindex="-1" aria-hidden="true"></div>
+
+  <main class="content" role="main" aria-live="polite">
+  </main>
+
+<script>
+(function(){
+  const burger = document.getElementById('hamburger');
+  const drawer = document.getElementById('drawer');
+  const backdrop = document.getElementById('backdrop');
+  const closeBtn = document.getElementById('close-btn');
+
+  // Remember the element that opened the menu so we can restore focus later
+  let lastFocusedElement = null;
+
+  function openMenu() {
+    lastFocusedElement = document.activeElement;
+    burger.setAttribute('aria-expanded', 'true');
+    burger.setAttribute('aria-label', 'Close menu');
+    drawer.classList.add('open');
+    backdrop.classList.add('show');
+    backdrop.setAttribute('aria-hidden','false');
+    // Move focus into the drawer for accessibility
+    const firstLink = drawer.querySelector('.nav-link');
+    if (firstLink) firstLink.focus();
+    // trap focus (basic)
+    document.addEventListener('focus', trapFocus, true);
+  }
+
+  function closeMenu() {
+    burger.setAttribute('aria-expanded', 'false');
+    burger.setAttribute('aria-label', 'Open menu');
+    drawer.classList.remove('open');
+    backdrop.classList.remove('show');
+    backdrop.setAttribute('aria-hidden','true');
+    document.removeEventListener('focus', trapFocus, true);
+    if (lastFocusedElement && lastFocusedElement.focus) lastFocusedElement.focus();
+  }
+
+  function trapFocus(e) {
+    if (!drawer.classList.contains('open')) return;
+    if (!drawer.contains(e.target) && e.target !== burger) {
+      // move focus back into drawer
+      const first = drawer.querySelector('.nav-link');
+      if (first) first.focus();
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }
+
+  // Toggle button click
+  burger.addEventListener('click', (ev) => {
+    const expanded = burger.getAttribute('aria-expanded') === 'true';
+    if (expanded) closeMenu(); else openMenu();
+  });
+
+  // Close via backdrop or close button
+  backdrop.addEventListener('click', closeMenu);
+  closeBtn.addEventListener('click', closeMenu);
+
+  // Keyboard: Esc to close
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (drawer.classList.contains('open')) {
+        closeMenu();
+      }
+    }
+  });
+
+  // Close on navigation (for single page apps you'd want to handle routing)
+  drawer.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', () => {
+      // small delay so UX shows click
+      setTimeout(closeMenu, 120);
+    });
+  });
+
+  // Ensure drawer is hidden on desktop so aria-modal isn't problematic
+  function updateForViewport() {
+    if (window.matchMedia('(min-width:880px)').matches) {
+      // desktop: ensure drawer closed and remove aria-modal
+      closeMenu();
+      drawer.setAttribute('aria-hidden','true');
+      backdrop.classList.remove('show');
+    } else {
+      drawer.removeAttribute('aria-hidden');
+    }
+  }
+  window.addEventListener('resize', updateForViewport);
+  updateForViewport();
+})();
+</script>
+</body>
+</html>
